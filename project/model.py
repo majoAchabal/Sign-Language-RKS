@@ -46,7 +46,8 @@ class RandomKitchenSinks:
 # Entranamos el modelo
 def train(X_train, y_train, path="sign_model.pkl"):
     # Creamos una instancia de RKS de la clase que definimos antes
-    rks = RandomKitchenSinks(n_funciones=1000, gamma=0.5)
+    #cambiar 300 por 1000 despues para probar con mas funciones aleatorias
+    rks = RandomKitchenSinks(n_funciones=300, gamma=0.5)
     X_train_rks = rks.fit(X_train)
 
     # Creamos un modelo de regresion logistica para clasificar las señas
