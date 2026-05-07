@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from config import LABEL_MAP
 
 class RandomKitchenSinks:
-    def __init__(self, n_funciones=1000, gamma=1.0):
+    def __init__(self, n_funciones=1000, gamma=0.5):
         # numero de funciones aleatorias para la proyección
         self.n_features = n_funciones
         # gama es el parametro de la RBF, controla la escala de las funciones aleatorias
@@ -47,11 +47,11 @@ class RandomKitchenSinks:
 def train(X_train, y_train, path="sign_model.pkl"):
     # Creamos una instancia de RKS de la clase que definimos antes
     #cambiar 300 por 1000 despues para probar con mas funciones aleatorias
-    rks = RandomKitchenSinks(n_funciones=300, gamma=0.5)
+    rks = RandomKitchenSinks(n_funciones=3000, gamma=0.01)
     X_train_rks = rks.fit(X_train)
 
     # Creamos un modelo de regresion logistica para clasificar las señas
-    model = LogisticRegression(max_iter=1000)
+    model = LogisticRegression(max_iter=3000, solver="saga")
     model.fit(X_train_rks, y_train)
 
     # Guardamos el modelo y el RKS juntos usando joblib
@@ -61,19 +61,24 @@ def train(X_train, y_train, path="sign_model.pkl"):
 def load_model(path="sign_model.pkl"):
     return joblib.load(path)
 
-# Vamos con la funcion de prediccion
+# Convertimos el numero de la prediccion a letra
+def get_letter(pred):
+    return LABEL_MAP[pred]
+
+# Hacemos una prediccion usando un modelo ya cargado
+def predict_with_model(image: np.ndarray, rks, model) -> str:
+    # Vectorizamos la imagen
+    X = image.reshape(1, -1)
+    # La transformamos usando RKS
+    X_rks = rks.transform(X)
+    # Hacemos la prediccion con el modelo de regresion logistica
+    pred = model.predict(X_rks)[0]
+    # Devolvemos la letra correspondiente
+    return get_letter(pred)
+
+# Funcion de prediccion normal
 def predict(image: np.ndarray, model_path="sign_model.pkl") -> str:
     # Cargamos el modelo y el RKS
     rks, model = load_model(model_path)
-    
-    # Vectorizamos la imagen 
-    X = image.reshape(1, -1)  # Convertimos la imagen a un vector de una sola fila
-
-    # Transformamos la imagen usando RKS
-    X_rks = rks.transform(X)
-
-    # Hacemos la prediccion con el modelo de regresion logistica
-    pred = model.predict(X_rks)[0]
-
-    # Mapeamos la prediccion a la letra correspondiente usando LABEL_MAP
-    return LABEL_MAP[pred]
+    # Hacemos la prediccion
+    return predict_with_model(image, rks, model)
