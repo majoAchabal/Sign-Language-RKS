@@ -3,12 +3,12 @@ import numpy as np
 import time
 from config import IMAGE_SIZE, CHANNELS, BUFFER_SIZE
 from model import load_model, predict_with_model
+from config import IMAGE_SIZE, CHANNELS, BUFFER_SIZE, PREDICTION_INTERVAL
 
 current_text = ""
 last_letter = ""
 predictions = []
 
-PREDICTION_INTERVAL = 0.5
 last_prediction_time = 0
 
 # Cargamos el modelo
